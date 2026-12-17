@@ -1,64 +1,68 @@
 <script lang="ts">
     import type {Action, UIComponent} from "../Data/action";
-    import {isActionFullyDefined} from "../Data/action";
-    import {IconMinus, IconArrowBarToUp, IconArrowBarToDown} from "@tabler/icons-svelte";
+    import IconMinus from "@tabler/icons-svelte/icons/minus";
+    import IconArrowBarToUp from "@tabler/icons-svelte/icons/arrow-bar-to-up";
+    import IconArrowBarToDown from "@tabler/icons-svelte/icons/arrow-bar-to-down";
     import {getPrimaryThemeColor} from "../../utilities";
     import {createEventDispatcher} from "svelte";
     import Popup from "../../Components/Popup.svelte";
     import {v4} from "uuid";
 
-    export let action: Action;
+    type MetadataValue = string | number | boolean | undefined;
+
+    let {
+        action = $bindable(),
+        ordinal,
+        fullyDefined = $bindable()
+    }: {
+        action: Action;
+        ordinal: number;
+        fullyDefined: boolean | undefined;
+    } = $props();
+
+    let metadata = $state<Record<string, MetadataValue>>({});
+    action.metaData = metadata;
+    let showPopup = $state(false);
 
     let iconColor = getPrimaryThemeColor();
     let iconSize = 15;
     let iconStroke = 4;
-
     const dispatch = createEventDispatcher();
 
-    export let ordinal: number;
-
-    action.metaData = {};
-    let actionUUID = v4();
+    const actionUUID = v4();
     action.id += actionUUID;
 
-    action.ui.forEach((uiComponent: UIComponent) => {
-        uiComponent.id = uiComponent.id + actionUUID;
+    for (const component of action.ui as UIComponent[]) {
+        component.id += actionUUID;
 
-        if (uiComponent.required == null) {
-            uiComponent.required = true;
+        if (component.required == null) {
+            component.required = true;
         }
 
-        if (uiComponent.type === "checkbox") {
-            // If a checkbox is set to required things get WACKY, so we just make sure that never ever happens
-            uiComponent.required = false;
-
-            // Checkboxes must default to not being checked
-            action.metaData[uiComponent.id] = false;
-        }
-    })
-
-    export let fullyDefined = false;
-    $: {
-        if (!fullyDefined) {
-            fullyDefined = isActionFullyDefined(action);
+        if (component.type === "checkbox") {
+            component.required = false;
+            metadata[component.id] = false;
         }
     }
 
-    $: {
-        let values = Object.values(action.metaData);
-        for (let i = 0; i < values.length; i++) {
-            let value = JSON.stringify(values[i]);
+    const isFullyDefined = $derived(
+        action.ui.every((component) => {
+            if (!component.required) return true;
 
-            let required = action.ui[i].required;
+            const value = metadata[component.id];
+            return value != null && String(value).length > 0;
+        })
+    );
 
-            if (!required) continue;
-            if (value.length > 0) continue;
+    let lastPublished: boolean | undefined;
 
-            fullyDefined = false;
-        }
-    }
+    $effect(() => {
+        const defined = isFullyDefined;
+        if (defined === lastPublished) return;
 
-    let showPopup = false;
+        lastPublished = defined;
+        fullyDefined = defined;
+    });
 </script>
 
 <div>
@@ -96,30 +100,26 @@
             </button>
         </div>
     </div>
-
-    {#if action.ui.length > 0}
+    {#if action.ui && action.ui.length > 0}
+        {@const debugAction = console.log("Rendering action:", action)}
         <Popup bind:show={showPopup}>
             <div class="popup">
-                {#each action.ui as {type, id, label, options}}
-                    <h3>{label}</h3>
+                {#each action.ui as component}
+                    <h3>{component.label}</h3>
 
-                    {#if type === "string"}
-                        <input id={id} bind:value={action.metaData[id]} type="text">
-                    {:else if type === "number"}
-                        <input id={id} bind:value={action.metaData[id]} type="number">
-                    {:else if type === "options-select"}
-                        <select id={id} bind:value={action.metaData[id]}>
+                    {#if component.type === "string"}
+                        <input id={component.id} bind:value={metadata[component.id]} type="text">
+                    {:else if component.type === "number"}
+                        <input id={component.id} bind:value={metadata[component.id]} type="number">
+                    {:else if component.type === "options-select"}
+                        <select id={component.id} bind:value={metadata[component.id]}>
                             <option hidden disabled selected></option>
-
-                            {#each options as option}
+                            {#each (component.options ?? []) as option}
                                 <option value={option}>{option}</option>
                             {/each}
                         </select>
-                    {:else if type === "checkbox"}
-                        <input id={id} bind:checked={action.metaData[id]} type="checkbox">
-                    {:else}
-                        The type property for this UIComponent is not one of the acceptable types. Please try again and
-                        see the documentation.
+                    {:else if component.type === "checkbox"}
+                        <input id={component.id} bind:checked={metadata[component.id]} type="checkbox">
                     {/if}
                 {/each}
 

@@ -5,7 +5,7 @@ export interface Action {
 
     ui: UIComponent[],
 
-    metaData?: { [id: string]: object }
+    metaData?: { [id: string]: string | number | boolean | undefined }
 }
 
 export interface UIComponent {
