@@ -1,7 +1,6 @@
 <script lang="ts">
     import {SvelteComponent} from "svelte";
-    import IconArrowLeft from "@tabler/icons-svelte/dist/svelte/icons/IconArrowLeft.svelte";
-    import IconArrowRight from "@tabler/icons-svelte/dist/svelte/icons/IconArrowRight.svelte";
+    import { IconArrowLeft, IconArrowRight } from "@tabler/icons-svelte";
     import {getPrimaryThemeColor} from "../utilities";
 
     export let pages: typeof SvelteComponent[];

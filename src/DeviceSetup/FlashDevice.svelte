@@ -1,7 +1,7 @@
 <script>
     import {onMount} from "svelte";
     import {getPrimaryThemeColor} from "../utilities";
-    import IconBolt from "@tabler/icons-svelte/dist/svelte/icons/IconBolt.svelte";
+    import {IconBolt} from "@tabler/icons-svelte";
 
     export let device;
     export let page;

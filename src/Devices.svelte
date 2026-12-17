@@ -4,7 +4,7 @@
     import Popup from "./Components/Popup.svelte";
     import DeviceConfig from "./Devices/DeviceConfig.svelte";
     import DeviceSetup from "./Devices/DeviceSetup.svelte";
-    import IconBolt from "@tabler/icons-svelte/dist/svelte/icons/IconBolt.svelte";
+    import {IconBolt} from "@tabler/icons-svelte";
     import {getPrimaryThemeColor} from "./utilities";
     import Tutorial from "./Components/Tutorial.svelte";
 

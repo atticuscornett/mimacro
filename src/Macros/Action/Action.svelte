@@ -1,9 +1,7 @@
 <script lang="ts">
     import type {Action, UIComponent} from "../Data/action";
     import {isActionFullyDefined} from "../Data/action";
-    import IconMinus from "@tabler/icons-svelte/dist/svelte/icons/IconMinus.svelte"
-    import IconArrowBarToUp from "@tabler/icons-svelte/dist/svelte/icons/IconArrowBarToUp.svelte"
-    import IconArrowBarToDown from "@tabler/icons-svelte/dist/svelte/icons/IconArrowBarToDown.svelte"
+    import {IconMinus, IconArrowBarToUp, IconArrowBarToDown} from "@tabler/icons-svelte";
     import {getPrimaryThemeColor} from "../../utilities";
     import {createEventDispatcher} from "svelte";
     import Popup from "../../Components/Popup.svelte";
