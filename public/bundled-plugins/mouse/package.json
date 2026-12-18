@@ -1,8 +1,8 @@
 {
   "name": "builtin-mouse",
   "displayName": "Mouse",
-  "version": "0.0.2",
-  "pluginAPIVersion": 2,
+  "version": "0.0.3",
+  "pluginAPIVersion": 3,
   "description": "Mouse automation for mimacro",
   "main": "index.js",
   "icon": "icon.svg",

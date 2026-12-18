@@ -1,8 +1,8 @@
 {
   "name": "builtin-timing",
   "displayName": "Timing",
-  "version": "0.0.1",
-  "pluginAPIVersion": 2,
+  "version": "0.0.2",
+  "pluginAPIVersion": 3,
   "description": "Macro timing for mimacro",
   "main": "index.js",
   "icon": "icon.svg",

@@ -16,8 +16,6 @@
             return;
         }
 
-        console.log("Writing macros to electronAPI");
-        console.log(value)
         electronAPI.setMacros($state.snapshot(value));
     })
 

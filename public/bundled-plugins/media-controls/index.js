@@ -1,4 +1,4 @@
-const robotjs = use("@jitsi/robotjs");
+const robotjs = use("robotjs");
 const loudness = use("loudness");
 let thisPlugin;
 function onEnable(plugin){

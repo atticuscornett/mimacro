@@ -1,4 +1,4 @@
-const robotjs = use("@jitsi/robotjs");
+const robotjs = use("robotjs");
 let thisPlugin;
 function onEnable(plugin){
     thisPlugin = plugin;
