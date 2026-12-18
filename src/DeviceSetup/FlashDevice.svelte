@@ -1,11 +1,12 @@
 <script>
     import {onMount} from "svelte";
     import {getPrimaryThemeColor} from "../utilities";
-    import {IconBolt} from "@tabler/icons-svelte";
+    import IconBolt from "@tabler/icons-svelte/icons/bolt";
 
     export let device;
     export let page;
     const supportsAutoFlash = ["Arduino Uno"];
+    import {flashPort} from "./flashHandler";
     electronAPI.onPortFlashResult((e, result)=>{
         if (result){
             page = "AutoDetect";
@@ -15,7 +16,7 @@
         }
     });
     onMount(async ()=>{
-        await electronAPI.flashPort(device.path, device.mimacroType);
+        await flashPort(device.path, device.mimacroType, "port");
     })
 </script>
 {#if supportsAutoFlash.includes(device.mimacroType)}

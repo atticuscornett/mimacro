@@ -9,10 +9,11 @@
     export let totalDevices;
 
     export let viewDevice;
+    import {flashDevice} from "../DeviceSetup/flashHandler";
 
-    async function flashDevice(){
+    async function flashDeviceAction(){
         action = "flash-"+index;
-        await electronAPI.flashDevice(index);
+        await flashDevice(index);
     }
     
     async function renameDevice(){
@@ -85,7 +86,7 @@
                     <button id="device-hover-options-rename-{index}" on:click={renameDevice} on:keydown={handleHoverButtonKeypress}>Rename</button>
                     <br>
                     {#if status !== "disconnected" && status !== "updating"}
-                        <button id="device-hover-options-flash-{index}" on:click={flashDevice} on:keydown={handleHoverButtonKeypress}>{(status === "connected") ? "Reflash":""}{(status === "outdated") ? "Flash Update":""}</button>
+                        <button id="device-hover-options-flash-{index}" on:click={flashDeviceAction} on:keydown={handleHoverButtonKeypress}>{(status === "connected") ? "Reflash":""}{(status === "outdated") ? "Flash Update":""}</button>
                         <br>
                     {/if}
                     <button id="device-hover-options-remove-{index}" on:click={removeDevice} on:keydown={handleHoverButtonKeypress}>Remove</button>

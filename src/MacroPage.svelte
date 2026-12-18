@@ -16,7 +16,7 @@
             return;
         }
 
-        electronAPI.setMacros(value);
+        electronAPI.setMacros($state.snapshot(value));
     })
 
     const updateMacros = async () => {

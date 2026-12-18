@@ -1,6 +1,5 @@
 const { SerialPort } = require('serialport')
-const Avrgirl = require("@sienci/avrgirl-arduino");
-const { app, BrowserWindow, ipcMain, nativeTheme, Tray, Menu, dialog, shell} = require("electron");
+const { app, BrowserWindow, ipcMain, nativeTheme, Tray, Menu, dialog, shell, session} = require("electron");
 const Store = require('electron-store');
 const store = new Store();
 const path = require("path");
@@ -17,6 +16,7 @@ const {autoUpdater}  = require("electron-updater");
 const os = require("os");
 
 let mainWindow;
+let targetFlashPort = null;
 
 const processLock = app.requestSingleInstanceLock();
 let tray = null;
@@ -26,6 +26,29 @@ if (!processLock){
 else{
     app.on('second-instance', () => {
         mainWindow.show();
+    });
+    app.whenReady().then(() => {
+        // Return the target flash port
+        session.defaultSession.on("select-serial-port", (event, portList, webContents, callback) => {
+            event.preventDefault();
+            console.log("Available Web Serial ports:", portList);
+
+            if (portList && portList.length > 0) {
+                // Get Arduino Uno port if available
+                let port = "";
+                for (let i = 0; i < portList.length; i++) {
+                    if (portList[i].portName === targetFlashPort) {
+                        port = portList[i].portId;
+                        break;
+                    }
+                }
+
+                console.log(portList);
+                callback(port); // Auto-selects the first port
+            } else {
+                callback(""); // No ports connected
+            }
+        });
     });
 }
 
@@ -91,75 +114,16 @@ function addPluginDialog(){
 }
 
 
-function flashDevice(event, index){
+
+function setAsUpdating(event, index){
     if (serialPorts[index].isOpen){
         serialPorts[index].close();
     }
+
     devices[index].status = "updating";
     refreshRendererDevices();
-    // Delay to ensure port is closed
-    setTimeout(()=>{
-        if (devices[index].mimacroType === "Arduino Uno"){
-            let avrgirl = new Avrgirl(
-                {
-                    board: "uno",
-                    port: devices[index].port
-                }
-            );
-            avrgirl.flash(join(app.getAppPath(), "/public/firmware/arduino/uno/build/arduino.avr.uno/uno.ino.hex"), function(e){
-                setTimeout(()=>{
-                    refreshDevices();
-                    if (e){
-                        console.log(e);
-                        mainWindow.webContents.send("flashResult", false);
-                    }
-                    else{
-                        console.log("Flash complete.");
-                        mainWindow.webContents.send("flashResult", true);
-                    }
-                }, 5000)
-            });
-
-        }
-    }, 1000);
-
 }
 
-function flashPort(event, port, type){
-    if (type === "Arduino Uno"){
-        console.log(port)
-        let avrgirl = new Avrgirl(
-            {
-                board: "uno",
-                port: port
-            }
-        );
-        try{
-            avrgirl.flash(join(app.getAppPath(), "/public/firmware/arduino/uno/build/arduino.avr.uno/uno.ino.hex"), function(e){
-                if (e){
-                    console.log(e);
-                    mainWindow.webContents.send("portFlashResult", false);
-                }
-                else{
-                    console.log("Flash complete.");
-                    setTimeout(() => {let tempPort = new SerialPort({path: port, baudRate: 9600});
-                        tempPort.write("MEMRESET\n");
-                        setTimeout(() => {if (tempPort.isOpen){
-                            tempPort.close();
-                        }}, 1000);}, 4000);
-                    setTimeout(()=> {
-                        mainWindow.webContents.send("portFlashResult", true);
-                    }, 15000);
-                }
-            });
-        }
-        catch (e) {
-            console.log(e);
-            mainWindow.webContents.send("portFlashResult", false);
-        }
-
-    }
-}
 
 // Detect mimacro and Arduino devices.
 function autoDetectPorts(callback, timeout){
@@ -221,30 +185,38 @@ function deviceExists(serial){
 function autoDetectListener(port, detectedPorts, closePorts, deviceType){
     try{
         let sp = new SerialPort({path: port.path, baudRate: 9600});
-        let temp = "";
-        let isMimacro = false;
-        let line = 0;
-        let index = 0;
-        sp.on("data", function (data){
-            temp += data.toString();
-            // Runs when data is done being received
-            if (data.toString().includes("\n")){
-                line++;
-                temp = temp.split("\n")[0].replace("\r", "");
-                if (temp === "mimacro" && line === 1){
-                    port.flashed = true;
-                    isMimacro = true;
-                    detectedPorts[deviceType].splice(detectedPorts[deviceType].indexOf(port), 1);
-                    detectedPorts["mimacro"].push(port);
-                    index = detectedPorts["mimacro"].indexOf(port);
-                }
-                if (isMimacro && line === 2){
-                    detectedPorts["mimacro"][index].mimacroVersion = temp;
-                }
-                temp = data.toString().split("\n")[1];
-            }
+        sp.set({ dtr: false }, () => {
+            setTimeout(() => {
+                sp.set({ dtr: true }); // Triggers Arduino Uno reset so setup() runs fresh
+                setTimeout(() => {
+                    let temp = "";
+                    let isMimacro = false;
+                    let line = 0;
+                    let index = 0;
+                    sp.on("data", function (data){
+                        temp += data.toString();
+                        // Runs when data is done being received
+                        if (data.toString().includes("\n")){
+                            line++;
+                            temp = temp.split("\n")[0].replace("\r", "");
+                            if (temp === "mimacro" && line === 1){
+                                port.flashed = true;
+                                isMimacro = true;
+                                detectedPorts[deviceType].splice(detectedPorts[deviceType].indexOf(port), 1);
+                                detectedPorts["mimacro"].push(port);
+                                index = detectedPorts["mimacro"].indexOf(port);
+                            }
+                            if (isMimacro && line === 2){
+                                detectedPorts["mimacro"][index].mimacroVersion = temp;
+                            }
+                            temp = data.toString().split("\n")[1];
+                        }
+                    });
+                    closePorts.push(sp);
+
+                }, 200);
+            }, 200);
         });
-        closePorts.push(sp);
     }
     catch(e){
 
@@ -566,8 +538,6 @@ ipcMain.handle("getLayouts", ()=>{return layouts;});
 ipcMain.handle("getParts", ()=>{return parts;});
 ipcMain.handle("removeDevice", removeDevice);
 ipcMain.handle("renameDevice", renameDevice);
-ipcMain.handle("flashDevice", flashDevice);
-ipcMain.handle("flashPort", flashPort);
 ipcMain.handle("writeDevice", writeDevice);
 ipcMain.handle("setDevicePinOut", setDevicePinOut);
 ipcMain.handle("setDevicePinProperties", setDevicePinProperties);
@@ -591,6 +561,11 @@ ipcMain.handle("openLinkInBrowser", openLinkInBrowser);
 ipcMain.handle("isAppBundled", isAppBundled);
 ipcMain.handle("getAppVersion", app.getVersion);
 ipcMain.handle("installUpdates", installUpdates);
+ipcMain.handle("setTargetFlashPort", (event, port) => {targetFlashPort = port;console.log("Target flash port set to: " + targetFlashPort)});
+ipcMain.handle("loopbackPortFlashResult", (event, result) => {mainWindow.webContents.send("portFlashResult", result)});
+ipcMain.handle("loopbackDeviceFlashResult", (event, result) => {mainWindow.webContents.send("flashResult", result)});
+ipcMain.handle("setAsUpdating", setAsUpdating);
+ipcMain.handle("refreshBackgroundDevices", refreshDevices);
 
 app.on("ready", () => {
     tray = new Tray(__dirname + "/icon.png");
