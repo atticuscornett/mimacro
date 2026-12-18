@@ -1,17 +1,29 @@
 import avrbro from "../Libraries/avrbro";
 const { openSerial, closeSerial, parseHex, reset, flash } = avrbro;
 
-export const flashPort = async (port, type) =>{
+export const flashDevice = async (index) => {
+    await electronAPI?.setAsUpdating(index);
+    const devices = await electronAPI?.getDevices();
+    const device = devices[index];
+    if (!device) {
+        console.error("Device not found at index:", index);
+        return;
+    }
+
+    await flashPort(device.path, device.mimacroType, "device");
+}
+
+export const flashPort = async (port, type, loopbackType) =>{
     electronAPI?.setTargetFlashPort(port); // Set the target flash port in the main process
 
     setTimeout(async () => {
         if (type === "Arduino Uno"){
-            await flashUno();
+            await flashUno(loopbackType);
         }
     }, 100);
 }
 
-export const flashUno = async () => {
+export const flashUno = async (loopbackType) => {
     let serial;
     try {
         // Get serial port from electron
@@ -29,7 +41,13 @@ export const flashUno = async () => {
 
         setTimeout(() => {
             // Loopback flash result
-            window.electronAPI?.loopbackFlashResult(Boolean(success));
+            if (loopbackType === "device"){
+                window.electronAPI?.loopbackDeviceFlashResult(Boolean(success));
+                electronAPI?.refreshBackgroundDevices();
+            }
+            else {
+                window.electronAPI?.loopbackPortFlashResult(Boolean(success));
+            }
             console.log(success ? "Flash complete." : "Flash failed.");
         }, 5000);
 

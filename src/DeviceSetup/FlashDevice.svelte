@@ -16,7 +16,7 @@
         }
     });
     onMount(async ()=>{
-        await flashPort(device.path, device.mimacroType);
+        await flashPort(device.path, device.mimacroType, "port");
     })
 </script>
 {#if supportsAutoFlash.includes(device.mimacroType)}

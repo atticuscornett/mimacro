@@ -149,6 +149,15 @@ function flashDevice(event, index){
 
 }
 
+function setAsUpdating(event, index){
+    if (serialPorts[index].isOpen){
+        serialPorts[index].close();
+    }
+
+    devices[index].status = "updating";
+    refreshRendererDevices();
+}
+
 function flashPort(event, port, type){
     if (type === "Arduino Uno"){
         console.log(port)
@@ -624,7 +633,10 @@ ipcMain.handle("isAppBundled", isAppBundled);
 ipcMain.handle("getAppVersion", app.getVersion);
 ipcMain.handle("installUpdates", installUpdates);
 ipcMain.handle("setTargetFlashPort", (event, port) => {targetFlashPort = port;console.log("Target flash port set to: " + targetFlashPort)});
-ipcMain.handle("loopbackFlashResult", (event, result) => {mainWindow.webContents.send("portFlashResult", result)});
+ipcMain.handle("loopbackPortFlashResult", (event, result) => {mainWindow.webContents.send("portFlashResult", result)});
+ipcMain.handle("loopbackDeviceFlashResult", (event, result) => {mainWindow.webContents.send("flashResult", result)});
+ipcMain.handle("setAsUpdating", setAsUpdating);
+ipcMain.handle("refreshBackgroundDevices", refreshDevices);
 
 app.on("ready", () => {
     tray = new Tray(__dirname + "/icon.png");
