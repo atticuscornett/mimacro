@@ -4,7 +4,7 @@
 </svelte:head>
 
 <script>
-    import Devices from "./Devices.svelte";
+	import Devices from "./Devices.svelte";
     import NavBar from "./Components/NavBar.svelte";
     import Settings from "./Settings.svelte";
 	import Background from "./Components/Background.svelte";

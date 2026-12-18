@@ -6,6 +6,7 @@
     export let device;
     export let page;
     const supportsAutoFlash = ["Arduino Uno"];
+    import {flashPort} from "./flashHandler";
     electronAPI.onPortFlashResult((e, result)=>{
         if (result){
             page = "AutoDetect";
@@ -15,7 +16,7 @@
         }
     });
     onMount(async ()=>{
-        await electronAPI.flashPort(device.path, device.mimacroType);
+        await flashPort(device.path, device.mimacroType);
     })
 </script>
 {#if supportsAutoFlash.includes(device.mimacroType)}

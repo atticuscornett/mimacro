@@ -43,5 +43,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openLinkInBrowser: (link) => ipcRenderer.invoke("openLinkInBrowser", link),
   isAppBundled: () => ipcRenderer.invoke("isAppBundled"),
   getAppVersion: () => ipcRenderer.invoke("getAppVersion"),
-  installUpdates: () => ipcRenderer.invoke("installUpdates")
+  installUpdates: () => ipcRenderer.invoke("installUpdates"),
+  setTargetFlashPort: (port) => ipcRenderer.invoke("setTargetFlashPort", port),
+  loopbackFlashResult: (result) => ipcRenderer.invoke("loopbackFlashResult", result)
 });
