@@ -32,7 +32,7 @@ jobs:
           node-version: 24
       - name: Install dependencies
         run: yarn install --frozen-lockfile
-      - run: npx electron-builder --win --publish always
+      - run: yarn electron-builder --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
