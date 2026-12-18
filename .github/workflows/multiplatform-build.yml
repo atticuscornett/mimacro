@@ -52,7 +52,9 @@ jobs:
         run: yarn install --frozen-lockfile
 
       - name: Enable strdup declaration for RobotJS
-        run: sed -i '1i#define _DEFAULT_SOURCE' node_modules/robotjs/src/xdisplay.c
+        run: |
+          sed -i '1i#define _DEFAULT_SOURCE' node_modules/robotjs/src/xdisplay.c
+          sed -i '2i#include <string.h>' node_modules/robotjs/src/xdisplay.c
 
       - run: npx electron-builder --linux --publish always
         env:
