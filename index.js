@@ -570,7 +570,7 @@ ipcMain.handle("getLoadedPlugins", PluginManager.getLoadedPlugins);
 ipcMain.handle("getAllActions", getAllActions);
 ipcMain.handle("openLinkInBrowser", openLinkInBrowser);
 ipcMain.handle("isAppBundled", isAppBundled);
-ipcMain.handle("getAppVersion", app.getVersion);
+ipcMain.handle("getAppVersion", () => app.getVersion());
 ipcMain.handle("installUpdates", installUpdates);
 ipcMain.handle("setTargetFlashPort", (event, port) => {targetFlashPort = port;console.log("Target flash port set to: " + targetFlashPort)});
 ipcMain.handle("loopbackPortFlashResult", (event, result) => {mainWindow.webContents.send("portFlashResult", result)});
