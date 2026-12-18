@@ -1,13 +1,23 @@
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+
 const layouts = require("./layouts.json");
 const fs = require("fs");
 const {join} = require("path");
-const path = require("path");
 const {readFileSync} = require("fs");
-const Store = require('electron-store');
 const AdmZip = require("adm-zip");
-const store = new Store();
 const { app} = require("electron")
 
+import * as ElectronStore from 'electron-store';
+
+const Store = ElectronStore.default?.default || ElectronStore.default || ElectronStore;
+const store = new Store();
 
 function refreshInstalledPlugins(){
     console.log(installedPlugins);
@@ -460,8 +470,7 @@ loadPlugin(join(app.getAppPath(), "/public/bundled-plugins/media-controls"))
 loadPlugin(join(app.getAppPath(), "/public/bundled-plugins/timing"))
 refreshInstalledPlugins();
 loadEnabledPlugins();
-
-module.exports = {refreshInstalledPlugins, loadEnabledPlugins, getFoldersInDirectory, getPluginIndexByPackageName,
+export {refreshInstalledPlugins, loadEnabledPlugins, getFoldersInDirectory, getPluginIndexByPackageName,
     getInstalledPluginIndexByPackageName, getPlugin, getPluginREADME, pluginPackageJSON, loadPlugin, enablePlugin,
     disablePlugin, uninstallPlugin, addPluginFromFile, getInstalledPlugins, getLoadedPlugins, handleTriggers,
     fireEvent, getPluginSettings, setPluginSettings};
