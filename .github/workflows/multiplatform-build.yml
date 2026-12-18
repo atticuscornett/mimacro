@@ -38,6 +38,8 @@ jobs:
 
   build-linux:
     runs-on: ubuntu-latest
+    env:
+      CFLAGS: -D_DEFAULT_SOURCE
     steps:
       - uses: actions/checkout@v4
       - name: Install Node.js, NPM and Yarn
