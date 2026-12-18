@@ -1,5 +1,4 @@
 const { SerialPort } = require('serialport')
-const Avrgirl = require("@sienci/avrgirl-arduino");
 const { app, BrowserWindow, ipcMain, nativeTheme, Tray, Menu, dialog, shell, session} = require("electron");
 const Store = require('electron-store');
 const store = new Store();
@@ -115,39 +114,6 @@ function addPluginDialog(){
 }
 
 
-function flashDevice(event, index){
-    if (serialPorts[index].isOpen){
-        serialPorts[index].close();
-    }
-    devices[index].status = "updating";
-    refreshRendererDevices();
-    // Delay to ensure port is closed
-    setTimeout(()=>{
-        if (devices[index].mimacroType === "Arduino Uno"){
-            let avrgirl = new Avrgirl(
-                {
-                    board: "uno",
-                    port: devices[index].port
-                }
-            );
-            avrgirl.flash(join(app.getAppPath(), "/public/firmware/arduino/uno/build/arduino.avr.uno/uno.ino.hex"), function(e){
-                setTimeout(()=>{
-                    refreshDevices();
-                    if (e){
-                        console.log(e);
-                        mainWindow.webContents.send("flashResult", false);
-                    }
-                    else{
-                        console.log("Flash complete.");
-                        mainWindow.webContents.send("flashResult", true);
-                    }
-                }, 5000)
-            });
-
-        }
-    }, 1000);
-
-}
 
 function setAsUpdating(event, index){
     if (serialPorts[index].isOpen){
@@ -158,41 +124,6 @@ function setAsUpdating(event, index){
     refreshRendererDevices();
 }
 
-function flashPort(event, port, type){
-    if (type === "Arduino Uno"){
-        console.log(port)
-        let avrgirl = new Avrgirl(
-            {
-                board: "uno",
-                port: port
-            }
-        );
-        try{
-            avrgirl.flash(join(app.getAppPath(), "/public/firmware/arduino/uno/build/arduino.avr.uno/uno.ino.hex"), function(e){
-                if (e){
-                    console.log(e);
-                    mainWindow.webContents.send("portFlashResult", false);
-                }
-                else{
-                    console.log("Flash complete.");
-                    setTimeout(() => {let tempPort = new SerialPort({path: port, baudRate: 9600});
-                        tempPort.write("MEMRESET\n");
-                        setTimeout(() => {if (tempPort.isOpen){
-                            tempPort.close();
-                        }}, 1000);}, 4000);
-                    setTimeout(()=> {
-                        mainWindow.webContents.send("portFlashResult", true);
-                    }, 15000);
-                }
-            });
-        }
-        catch (e) {
-            console.log(e);
-            mainWindow.webContents.send("portFlashResult", false);
-        }
-
-    }
-}
 
 // Detect mimacro and Arduino devices.
 function autoDetectPorts(callback, timeout){
@@ -607,8 +538,6 @@ ipcMain.handle("getLayouts", ()=>{return layouts;});
 ipcMain.handle("getParts", ()=>{return parts;});
 ipcMain.handle("removeDevice", removeDevice);
 ipcMain.handle("renameDevice", renameDevice);
-ipcMain.handle("flashDevice", flashDevice);
-ipcMain.handle("flashPort", flashPort);
 ipcMain.handle("writeDevice", writeDevice);
 ipcMain.handle("setDevicePinOut", setDevicePinOut);
 ipcMain.handle("setDevicePinProperties", setDevicePinProperties);
