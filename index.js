@@ -1,14 +1,25 @@
-const { SerialPort } = require('serialport')
-const { app, BrowserWindow, ipcMain, nativeTheme, Tray, Menu, dialog, shell, session} = require("electron");
-const Store = require('electron-store');
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+import * as ElectronStore from 'electron-store';
+
+const Store = ElectronStore.default?.default || ElectronStore.default || ElectronStore;
 const store = new Store();
-const path = require("path");
+
+
+const { app, BrowserWindow, ipcMain, nativeTheme, Tray, Menu, dialog, shell, session} = require("electron");
 const parts = require("./parts.json");
 const layouts = require("./layouts.json");
 const supportedVersions = require("./supportedVersions.json");
 const {usb} = require('usb');
 const { readFileSync } = require('fs');
 const { join } = require('path');
+const { SerialPort } = require('serialport')
 const fs = require("fs");
 const AdmZip = require("adm-zip");
 const PluginManager = require("./plugins")
@@ -27,7 +38,7 @@ else{
     app.on('second-instance', () => {
         mainWindow.show();
     });
-    app.whenReady().then(() => {
+    app.whenReady().then(async () => {
         // Return the target flash port
         session.defaultSession.on("select-serial-port", (event, portList, webContents, callback) => {
             event.preventDefault();

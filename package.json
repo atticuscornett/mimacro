@@ -3,6 +3,7 @@
   "version": "1.1.0",
   "description": "The ultimate microcontroller macro solution",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "rollup -c && electron .",
@@ -17,7 +18,7 @@
     "@rollup/plugin-typescript": "^12.4.0",
     "@tabler/icons-svelte": "^3.59.0",
     "adm-zip": "^0.6.0",
-    "electron-store": "^8.1.0",
+    "electron-store": "^12.0.0",
     "electron-updater": "^6.1.4",
     "loudness": "^0.4.2",
     "marked": "^18.0.11",
@@ -35,7 +36,7 @@
     "@rollup/plugin-terser": "^1.1.0",
     "@tsconfig/svelte": "^5.0.2",
     "@types/uuid": "^9.0.2",
-    "electron": "^44.0.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.0.12",
     "rollup": "^5.0.4",
     "rollup-plugin-css-only": "^4.5.5",
@@ -45,6 +46,11 @@
     "svelte-check": "^4.0.0",
     "svelte-preprocess": "^6.0.0",
     "typescript": "^5.5.0"
+  },
+  "overrides": {
+    "rollup-plugin-css-only": {
+      "rollup": "$rollup"
+    }
   },
   "build": {
     "appId": "io.mimacroteam.mimacro",
