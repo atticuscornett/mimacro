@@ -95,9 +95,16 @@
     "extraFiles": [
       "bundled-plugins"
     ],
+    "directories": {
+      "buildResources": "build-resources"
+    },
     "files": [
       "**/*",
-      "public/build/**/*"
+      {
+        "from": "public/build",
+        "to": "public/build",
+        "filter": ["**/*"]
+      }
     ]
   }
 }
