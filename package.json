@@ -94,6 +94,10 @@
     },
     "extraFiles": [
       "bundled-plugins"
+    ],
+    "files": [
+      "**/*",
+      "public/build/**/*"
     ]
   }
 }
