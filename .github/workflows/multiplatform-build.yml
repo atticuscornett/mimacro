@@ -19,6 +19,8 @@ jobs:
           node-version: 24
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+      - name: Build Svelte
+        run: yarn run build
       - run: npx electron-builder --mac --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -32,6 +34,8 @@ jobs:
           node-version: 24
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+      - name: Build Svelte
+        run: yarn run build
       - run: yarn electron-builder --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -50,6 +54,9 @@ jobs:
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+        
+      - name: Build Svelte
+        run: yarn run build
 
       - name: Enable strdup declaration for RobotJS
         run: |
